@@ -83,7 +83,7 @@
     if(n===2)extra='<div class="notice">可以組合不同做法。涉及範圍、期限或權限的調整，請標示需要誰同意。</div>';
     if(n===3)extra='<div class="notice">資訊不足，就補充確認；沒有可行方案，就重新設計，或協調調整要求與資源。</div>';
     $('#step-content').innerHTML=`<div class="stage-heading"><div><p class="eyebrow">${s.name}</p><h2 id="stage-title" tabindex="-1">${s.title}</h2></div><span class="stage-index" aria-hidden="true">${String(n+1).padStart(2,'0')}</span></div><p class="stage-sub">${s.sub}</p>${extra}<div class="fields">${s.fields.map(fieldHTML).join('')}</div>${s.ai?aiHTML(s):''}${s.review?`<div class="response">${fieldHTML(s.review)}</div>`:''}${n===4?`<section class="completion"><h3>完成前，用五個問題自查</h3><p>勾選代表自己的檢查紀錄，並非系統認定已完成。尚未確認的部分請留在安排裡。</p><ul class="check-list">${CHECKS.map((t,i)=>`<li><label><input type="checkbox" data-check="${i}" ${current().checks[i]?'checked':''}>${t}</label></li>`).join('')}</ul></section><button id="show-report" class="button secondary response">展開我的完整練習紀錄</button><div id="report-view" hidden></div>`:''}`;
-    $('#prev').disabled=n===0;$('#next').textContent=n===4?'完成本次整理，保存成果 ↓':'下一階段 →';
+    $('#prev').disabled=n===0;$('#next').textContent=n===4?'前往保存成果 ↓':'下一階段 →';
     updateProgress();refreshPrompt();if(storageFailed){$('#save-state').textContent='無法讀取或儲存草稿，請下載備份保留本頁內容。';$('#save-state').classList.add('error');}
     if(focus)$('#stage-title').focus({preventScroll:true});
   }
