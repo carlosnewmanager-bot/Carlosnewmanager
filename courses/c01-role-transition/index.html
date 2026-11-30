@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1e3a">
+  <meta name="description" content="卡洛斯主管角色轉換課程練習：從自己的工作出發，整理資訊、形成方案、比較選擇，複製提示詞與 AI 協作，完成可執行的工作安排。免密碼，作答保存在自己的瀏覽器。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>主管角色轉換｜卡洛斯 AI 實作練習</title>
+  <link rel="icon" href="../../mywork/LOGO.png">
+  <link rel="stylesheet" href="assets/workbook.css">
+  <script src="assets/workbook.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">跳至練習內容</a>
+  <header class="site-header">
+    <a class="brand" href="../../" aria-label="卡洛斯官方網站"><img src="../../assets/carlos-symbol.png" alt="" width="44" height="52"><span><strong>卡洛斯</strong><small>新手主管的實戰顧問</small></span></a>
+    <nav aria-label="網站導覽"><a href="examples/">看完成範例 ↗</a><a href="#save-tools">保存我的練習</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy"><p class="eyebrow">C01 · 主管角色轉換 · 學員實作</p>
+        <h1>看清自己的責任，<br>練習作出管理判斷。</h1>
+        <p class="lede">從一件工作開始，用情報、設計與選擇活動整理思考。<br>先寫自己的想法，再與 AI 比較，完成彼此能執行的安排。</p>
+        <div class="hero-actions"><a class="button primary" href="#workspace">開始我的練習 <span aria-hidden="true">→</span></a><a class="button secondary" href="examples/">先看完成範例</a></div>
+        <p class="hero-note">免登入、免密碼。可用自己的事件，也可選課內月報案例。</p>
+      </div>
+      <div class="concept" aria-label="看清責任，整理判斷，形成安排">
+        <div class="concept-top"><span class="mini-tag">管理責任的藍圖</span><div class="blueprint"><span>規劃</span><span>組織</span><span>領導</span><span>控制</span></div></div>
+        <div class="concept-flow"><span>情報</span><b>→</b><span>設計</span><b>→</b><span>選擇</span></div>
+        <div class="concept-bottom"><span class="mini-tag">把判斷帶回工作</span><p>我負責什麼？<br>同仁需要什麼支持？<br>何時一起確認？</p></div>
+      </div>
+    </section>
+    <section class="intro-bar" aria-label="使用方式"><p><b>一件工作，持續完成一份安排。</b>對應單元一的初步回應、單元二的管理責任，以及單元三的決策活動。配合後續 AI 實作使用。</p><p>這個網頁協助整理與複製提示詞；AI 對話在自己選用的 ChatGPT、Gemini 或 Claude 中進行，答案不會自動傳送。</p></section>
+    <section class="workbook" id="workspace" aria-label="我的練習空間">
+      <aside class="sidebar">
+        <p class="eyebrow">我的練習路徑</p><h2>把一件事想清楚</h2>
+        <p id="progress-label">已填寫 0 / 5 個階段</p><progress id="progress" value="0" max="5" aria-label="階段填寫進度"></progress><small>依填答計算，並非能力評分。</small>
+        <nav id="steps" aria-label="練習階段"></nav>
+        <div class="sidebar-note"><b>先思考，再請 AI 協助。</b><p>不確定的事可以保留為「待確認」，不用為了填完而猜答案。</p><a href="examples/">參考完整作答 ↗</a></div>
+      </aside>
+      <div class="work-area">
+        <div class="draft-bar"><div><label for="draft-select">目前的練習</label><select id="draft-select"></select></div><button id="new-draft" class="button small secondary">新增一件工作</button><span id="save-state" role="status" aria-live="polite">尚未填寫</span></div>
+        <div id="step-content"></div>
+        <div class="page-nav"><button id="prev" class="button secondary">← 上一階段</button><button id="next" class="button primary">下一階段 →</button></div>
+      </div>
+    </section>
+    <section id="save-tools" class="save-section"><div><p class="eyebrow">保留自己的判斷</p><h2>隨時回來修改，也能帶走成果。</h2><p>作答自動保存在目前網址、裝置與瀏覽器。換裝置前請下載續寫備份；清除瀏覽資料、無痕模式或儲存空間不足可能使草稿消失。內容不會自動交給講師或 AI。</p></div>
+      <div class="save-buttons"><button id="backup" class="button primary">下載續寫備份 JSON</button><button id="restore" class="button secondary">匯入續寫備份</button><input id="import-file" type="file" accept="application/json,.json" hidden><button id="markdown" class="button secondary">下載這件工作的閱讀文件</button><button id="print" class="button secondary">列印／存成 PDF</button><button id="delete-draft" class="text-button danger">刪除目前這件練習</button></div>
+      <p class="fine">JSON 備份可匯回續寫；閱讀文件與 PDF 適合回看。下載檔未加密，請自行保管。貼到 AI 前，先以代稱取代姓名、客戶與敏感資料。共用裝置離開前，先備份，再刪除自己的練習。</p>
+    </section>
+    <section id="print-report" aria-label="完整工作安排"></section>
+  </main>
+  <footer><p>卡洛斯｜新手主管的實戰顧問</p><a href="../../">官方網站 ↗</a><p>管理職能與決策架構用於協助思考；具體提問、比較面向與練習為本課教學整理。實際決定與工作確認由學員負責。</p></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="confirm-dialog" aria-labelledby="dialog-title"><h2 id="dialog-title"></h2><p id="dialog-message"></p><div class="dialog-buttons"><button id="dialog-cancel" class="button secondary">取消</button><button id="dialog-confirm" class="button primary">確定</button></div></dialog>
+  <noscript><p class="notice">請開啟 JavaScript 使用填答與備份功能；也可以開啟完成範例閱讀。</p></noscript>
+</body>
+</html>
