@@ -5,7 +5,7 @@ import {destination} from '../worker/destination.mjs';
 import {pageContent,cleanRecord,readRecord,saveRecord} from '../worker/notion.mjs';
 import {instagramLink} from '../web/batch.js';
 const host='https://carlos.test';
-const sample={code:'TestReel123',title:'授權與交辦',originalUrl:'https://www.instagram.com/reel/TestReel123/',segments:[{zh:'先確認成果，再討論方法。',en:'Agree on the outcome before discussing the method.'}]};
+const sample={speakerFormat:'solo',code:'TestReel123',title:'授權與交辦',originalUrl:'https://www.instagram.com/reel/TestReel123/',segments:[{zh:'先確認成果，再討論方法。',en:'Agree on the outcome before discussing the method.'}]};
 const auth={'oai-authenticated-user-id':'owner'};
 function binding(){const rows=[];const contents=new Map();let creates=0;return {rows,get creates(){return creates;},async invoke(connector,action,args){
  assert.equal(connector,'asdk_app_69c18c28f1188191bf5b8445c4ab0a2e');assert.equal(args.link_id,'link_6ace45b973588191ad41f2cb97400908');
@@ -30,7 +30,7 @@ test('source parsing rejects credentials and look-alike Instagram hosts',()=>{
 test('sync and a fresh device read return the same bilingual record; repeat submit reuses the row',async()=>{
  const b=binding();const saved=await saveRecord(b,sample,'owner');
  assert.ok(saved.url);assert.equal(b.creates,1);
- const read=await readRecord(b,sample.code);assert.deepEqual(read.segments,sample.segments);assert.equal(read.url,saved.url);
+ const read=await readRecord(b,sample.code);assert.deepEqual(read.segments,sample.segments);assert.equal(read.speakerFormat,'solo');assert.equal(read.url,saved.url);
  const repeat=await saveRecord(b,sample,'owner');assert.equal(repeat.duplicate,true);assert.equal(b.creates,1);
  const res=await worker.fetch(new Request(host+'/api/record?code='+sample.code,{headers:auth}),{},{props:{CONNECTORS:b}});
  assert.equal(res.status,200);assert.deepEqual((await res.json()).segments,sample.segments);

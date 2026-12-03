@@ -125,7 +125,7 @@ export async function readRecord(binding,code) {
   const section=String(page.text||'').split('## 雙語資料｜供研究工作台讀取')[1]||'';
   const data=section.match(/`{3,}json\s*\n([^]*?)\n`{3,}/)?.[1];
   let segments; try { segments=JSON.parse(data); } catch { throw new AppError('這筆紀錄沒有可讀取的雙語資料，請開啟 Notion 原頁查看。',422); }
-  return {...row,...cleanRecord({...row,segments})};
+  return {...row,...cleanRecord({...row,segments,speakerFormat:({'單人口播':'solo','多人說話':'dialogue'})[row.speakerLabel]||'uncertain'})};
 }
 
 export async function savePlan(binding,input){
