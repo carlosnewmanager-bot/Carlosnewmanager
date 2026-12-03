@@ -1,0 +1,1 @@
+{"project_id":"appgprj_6b11748d6d7481918ff30bd4ed0964ee","plugins":[{"id":"plugin_asdk_app_69c18c28f1188191bf5b8445c4ab0a2e","connector_ids":["asdk_app_69c18c28f1188191bf5b8445c4ab0a2e"]}],"connectors":[{"id":"asdk_app_69c18c28f1188191bf5b8445c4ab0a2e","action_selection_mode":"all"}]}
