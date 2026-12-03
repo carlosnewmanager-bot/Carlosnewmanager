@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {runQueue,enqueueLinks} from '../web/queue.js';
 import {rankReels,parseSearchResults} from '../worker/search.mjs';
 import {researchPrompt} from '../web/rules.js';
-import {savePlan,saveRecord} from '../worker/notion.mjs';
+import {savePlan,saveRecord,notionText} from '../worker/notion.mjs';
 import {destination,creatorsDestination,scriptsDestination} from '../worker/destination.mjs';
 const segments=[{zh:'先確認成果。',en:'Agree on the outcome first.'}];
 const item=code=>({code,title:'管理研究',originalUrl:'https://www.instagram.com/reel/'+code+'/',creator:'@shadezahrai',segments});
@@ -72,4 +72,9 @@ test('research plan links an existing CIG script without changing its actual pub
 });
 test('script prompt carries the sourced Carlos rules and distinguishes claims from verified facts',()=>{
  const prompt=researchPrompt(item('Prompt123'));assert.match(prompt,/前三秒鉤子/);assert.match(prompt,/未取得來源的主張標示待查證/);assert.match(prompt,/不生成 SRT/);assert.match(prompt,/CIG/);
+});
+
+test('native Notion view Markdown escapes and auto-links preserve machine identity',()=>{
+ assert.equal(notionText('ig:DZ\\_Gsu6vSy2'),'ig:DZ_Gsu6vSy2');
+ assert.equal(notionText('@[dovile.productivity.coach](http://dovile.productivity.coach)'),'@dovile.productivity.coach');
 });

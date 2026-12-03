@@ -27,8 +27,10 @@
 
 ## 開發與驗證
 
-Node 22+，本專案不需安裝依賴。`npm run build` 建置 Worker；`npm test` 執行13項行為測試；`npm run dev` 是不含 Notion 連線的畫面預覽。發布需推送完全相同的 source commit 至 Sites source repository，封裝 `.openai/hosting.json` 與 `dist/server/index.js`，再使用私人發布工具。
+Node 22+，本專案不需安裝依賴。`npm run build` 建置 Worker；`npm test` 執行14項行為測試；`npm run dev` 是不含 Notion 連線的畫面預覽。發布需推送完全相同的 source commit 至 Sites source repository，封裝 `.openai/hosting.json` 與 `dist/server/index.js`，再使用私人發布工具。
 
 本輪真實測試：Time Management 找到9支公開候選，shadezahrai 找到15支並選出10支；數字只是當次結果。實際 Notion 程式透過本對話連線成功修復 CRL-1 創作者索引，重複操作仍只有1位創作者；讀回4段雙語文字與13筆 CIG 腳本。修正新增段落必須使用 content 的實際 Notion 參數差異。這不是已登入正式網站的端到端驗收。
 
 限制：Cloud 預覽 relay 失敗，未完成視覺驗收；實機 iPhone Safari、Windows 瀏覽器、正式網站的使用者登入／Notion 授權，以及跨裝置畫面仍須實測。CPU 模型測試不能取代這些檢查。
+
+真實批次追加驗證：兩支公開 Reel 分別自動生成6段及9段雙語文字，寫入 CRL-2、CRL-3；shadezahrai 沿用既有創作者，dovile.productivity.coach 自動新增。聲線模型對兩段單人樣本判為單人、交替拼接的兩人樣本判為多人、靜音與另一段樣本判為無法判定。這些均在雲端 CPU／本對話 Notion 連線執行，並非已完成手機瀏覽器端到端驗收。實際 view 回傳的底線跳脫與帳號自動連結已加入識別碼正規化回歸測試。

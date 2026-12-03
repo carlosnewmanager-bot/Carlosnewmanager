@@ -33,11 +33,13 @@ async function readView(binding,view,match=()=>true,maximum=1000){
  }
  throw new AppError('資料量超過本次網頁查詢範圍，請從 Notion 總表查看。',422);
 }
+// View mode preserves rich text as Markdown, including escaped underscores and auto-linked account names.
+export function notionText(value){return typeof value==='string'?value.replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\\([_\*`\[\]()])/g,'$1').trim():String(value??'');}
 const relationUrls=value=>{try{return (Array.isArray(value)?value:JSON.parse(value||'[]')).filter(validNotionUrl).map(canonicalNotionUrl);}catch{return [];}};
 export const pageId=url=>String(url).match(/([a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9-]{27})(?:\?|$)/i)?.[1];
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 function projectResearch(rows){
- return rows.filter(row=>validNotionUrl(row.url)).map(row=>({url:canonicalNotionUrl(row.url),title:row['影片'],code:String(row['素材識別碼']||'').replace(/^ig:/,''),originalUrl:row['原影片連結'],date:row['date:研究日期:start'],researchId:row['研究編號']?'CRL-'+row['研究編號']:'',creator:row['創作者帳號']||'',creatorUrl:relationUrls(row['創作者'])[0]||'',scriptUrl:relationUrls(row['對應腳本'])[0]||'',plannedAt:row['date:預計發布:start']||'',speakerLabel:row['說話形式']||'無法判定',views:row['觀看量']??null,saves:row['收藏數']??null,likes:row['按讚數']??null,comments:row['留言數']??null,indexState:row['索引狀態']||''}));
+ return rows.filter(row=>validNotionUrl(row.url)).map(row=>({url:canonicalNotionUrl(row.url),title:row['影片'],code:notionText(row['素材識別碼']).replace(/^ig:/,''),originalUrl:row['原影片連結'],date:row['date:研究日期:start'],researchId:row['研究編號']?'CRL-'+row['研究編號']:'',creator:notionText(row['創作者帳號']),creatorUrl:relationUrls(row['創作者'])[0]||'',scriptUrl:relationUrls(row['對應腳本'])[0]||'',plannedAt:row['date:預計發布:start']||'',speakerLabel:row['說話形式']||'無法判定',views:row['觀看量']??null,saves:row['收藏數']??null,likes:row['按讚數']??null,comments:row['留言數']??null,indexState:row['索引狀態']||''}));
 }
 export async function listRecordsPage(binding,cursor){
  const result=await viewPage(binding,destination.view,cursor,50);
@@ -46,22 +48,22 @@ export async function listRecordsPage(binding,cursor){
 }
 export async function listRecords(binding,filter){
  const options=typeof filter==='string'?{code:filter}:filter||{};
- return projectResearch(await readView(binding,destination.view,row=>(!options.code||row['素材識別碼']==='ig:'+options.code)&&(!options.creator||row['創作者帳號']===options.creator),options.code?1:1000));
+ return projectResearch(await readView(binding,destination.view,row=>(!options.code||notionText(row['素材識別碼'])==='ig:'+options.code)&&(!options.creator||notionText(row['創作者帳號'])===options.creator),options.code?1:1000));
 }
 export async function listScripts(binding){
  const rows=await readView(binding,scriptsDestination.view);
- return rows.filter(x=>validNotionUrl(x.url)).map(x=>({url:canonicalNotionUrl(x.url),workCode:x['作品編號'],title:x['文案'],plannedAt:x['date:預計發布:start']||'',state:x['狀態']}));
+ return rows.filter(x=>validNotionUrl(x.url)).map(x=>({url:canonicalNotionUrl(x.url),workCode:notionText(x['作品編號']),title:notionText(x['文案']),plannedAt:x['date:預計發布:start']||'',state:x['狀態']}));
 }
 export async function listCreators(binding){
  const rows=await readView(binding,creatorsDestination.view);
- return rows.filter(x=>validNotionUrl(x.url)).map(x=>({url:canonicalNotionUrl(x.url),handle:x['創作者'],profile:/^@[a-z0-9._]{1,30}$/.test(x['創作者']||'')?'https://www.instagram.com/'+x['創作者'].slice(1)+'/':''}));
+ return rows.filter(x=>validNotionUrl(x.url)).map(x=>({url:canonicalNotionUrl(x.url),handle:notionText(x['創作者']),profile:/^@[a-z0-9._]{1,30}$/.test(notionText(x['創作者']))?'https://www.instagram.com/'+notionText(x['創作者']).slice(1)+'/':''}));
 }
 const creatorWrites=new Map();
 async function ensureCreator(binding,handle){
  if(!handle)return null;
  if(creatorWrites.has(handle))return creatorWrites.get(handle);
  const task=(async()=>{
-  const rows=await readView(binding,creatorsDestination.view,row=>row['創作者']===handle,1);
+  const rows=await readView(binding,creatorsDestination.view,row=>notionText(row['創作者'])===handle,1);
   if(rows[0]&&validNotionUrl(rows[0].url))return {url:canonicalNotionUrl(rows[0].url),handle};
   const result=await invoke(binding,'create',{parent:{data_source_id:creatorsDestination.source},pages:[{properties:{'創作者':handle,'IG 網址':'https://www.instagram.com/'+handle.slice(1)+'/' ,'date:首次收錄:start':today()},content:'## 對標創作者\n\n[開啟 IG 帳號](https://www.instagram.com/'+handle.slice(1)+'/)\n\n以下逐支列出原片、研究逐字稿與卡洛斯對應腳本。'}]});
   const page=result.pages?.[0];if(!validNotionUrl(page?.url))throw new AppError('創作者新增結果尚未確認，請重新整理後重試。',502);return {url:canonicalNotionUrl(page.url),handle};
