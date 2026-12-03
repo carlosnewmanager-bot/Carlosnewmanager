@@ -7,7 +7,7 @@ for(const file of await readdir('web',{recursive:true,withFileTypes:true})){
  const path=join(file.parentPath,file.name);
  assets['/'+path.slice(4)]={type:types[extname(file.name)]||'application/octet-stream',data:(await readFile(path)).toString('base64')};
 }
-const modules=await Promise.all(['worker/destination.mjs','worker/instagram.mjs','worker/notion.mjs','worker/index.mjs'].map(path=>readFile(path,'utf8')));
+const modules=await Promise.all(['web/rules.js','web/batch.js','worker/destination.mjs','worker/instagram.mjs','worker/notion.mjs','worker/search.mjs','worker/index.mjs'].map(path=>readFile(path,'utf8')));
 const source=modules.map(text=>text.replace(/^import .*;\n/gm,'').replace(/^export (?=(?:async )?function|class|const)/gm,'')).join('\n');
 await mkdir('dist/server',{recursive:true});await mkdir('dist/.openai',{recursive:true});
 await copyFile('.openai/hosting.json','dist/.openai/hosting.json');

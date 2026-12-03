@@ -155,6 +155,7 @@ export async function instagramVideo(code,type="reel") {
     "Content-Disposition":'attachment; filename="IG-'+code+'.mp4"',
     "Cache-Control":"private, no-store",
     "X-Content-Type-Options":"nosniff",
+    "X-IG-Metrics":encodeURIComponent(JSON.stringify(data.metrics)),
     "X-IG-Title":encodeURIComponent(data.title),
     "X-IG-Creator":data.creator,
     "X-IG-Duration":String(data.duration),

@@ -50,6 +50,7 @@ function getWorker() {
     clearTimeout(job.timer);
     if (error) job.reject(new Error(error));
     else job.resolve(format ?? segments);
+    if(job.mode==="speech-format" && jobs.size===0){worker?.terminate();worker=undefined;}
   };
   worker.onerror = ()=>resetWorker("裝置轉錄工具無法啟動。請重新整理頁面或改用電腦。");
   return worker;
@@ -58,12 +59,13 @@ function getWorker() {
 async function runLocalAudioJob(file,progress,mode) {
   if (!localTranscriptionSupported()) throw new Error("此瀏覽器不支援裝置轉錄，請更新 Safari 或使用 Chrome、Edge。");
   progress(mode==="speech-format" ? "正在辨識是否為多人對談…" : "正在讀取音軌。裝置轉錄支援四分鐘以內的影片。");
+  if(mode==="speech-format" && jobs.size===0){worker?.terminate();worker=undefined;}
   const audio = await decodeForTranscription(file,localAudioLimit);
   const target = getWorker();
   const id = ++jobId;
   return new Promise((resolve,reject)=>{
     const timer = setTimeout(()=>resetWorker("裝置轉錄逾時。請讓頁面保持開啟，或改用較短的影片。"),8*60*1000);
-    jobs.set(id,{resolve,reject,timer,progress});
+    jobs.set(id,{resolve,reject,timer,progress,mode});
     try { target.postMessage({id,audio,mode},[audio.buffer]); }
     catch { resetWorker("無法送出音軌，請重新整理後重試。"); }
   });
