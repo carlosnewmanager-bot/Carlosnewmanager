@@ -11,7 +11,7 @@ function binding(){const rows=[];const contents=new Map();let creates=0;return {
  assert.equal(connector,'asdk_app_69c18c28f1188191bf5b8445c4ab0a2e');assert.equal(args.link_id,'link_6ace45b973588191ad41f2cb97400908');
  let data;
  if(action==='query_data_sources') {assert.deepEqual(args.data.data_source_urls,[destination.source]);data={results:args.data.params.length?rows.filter(x=>x['素材識別碼']===args.data.params[0]):rows};}
- else if(action==='notion_create_pages'){creates++;assert.equal(args.parent.data_source_id,destination.source);const page=args.pages[0];const url='https://app.notion.com/p/123456781234123412341234567890ab';rows.push({...page.properties,url});contents.set(url,page.content);data={pages:[{url}]};}
+ else if(action==='notion_create_pages'){creates++;assert.equal(args.parent.data_source_id,destination.source);const page=args.pages[0];const url='https://app.notion.com/p/123456781234123412341234567890ab';rows.push({...page.properties,url:url.replace('/p/','/')});contents.set(url,page.content);data={pages:[{url}]};}
  else if(action==='fetch')data={text:contents.get(args.id)};
  else assert.fail(action);
  return {status:'success',result:{content:[{type:'text',text:JSON.stringify(data)}]}};

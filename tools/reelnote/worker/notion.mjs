@@ -17,13 +17,14 @@ export async function invoke(binding,kind,args) {
   if (code==='consent_required') throw new AppError('Notion 需要你的寫入授權。請依連線提示完成授權後，再點重試同步。',403);
   throw new AppError('Notion 無法完成操作。請重新整理確認結果後再重試。',502,{code,retryAfter:response?.retry_after});
 }
-export function validNotionUrl(url) { return typeof url==='string' && /^https:\/\/(?:app\.notion\.com\/p\/|(?:www\.)?notion\.so\/)[\w-]+(?:\?[^\s]*)?$/.test(url); }
+export function validNotionUrl(url) { return typeof url==='string' && /^https:\/\/(?:app\.notion\.com\/(?:p\/)?|(?:www\.)?notion\.so\/)[\w-]+(?:\?[^\s]*)?$/.test(url); }
+function canonicalNotionUrl(url) { return url.replace(/^(https:\/\/app\.notion\.com\/)(?=[a-f0-9]{32}(?:\?|$))/,'$1p/'); }
 const select = 'SELECT url, "影片", "素材識別碼", "原影片連結", "date:研究日期:start" FROM "'+destination.source+'"';
 export async function listRecords(binding,code) {
   const result = await invoke(binding,'query',{data:{mode:'sql',data_source_urls:[destination.source],
     query:select+(code?' WHERE "素材識別碼" = ?':' ORDER BY createdTime DESC')+' LIMIT 40',params:code?['ig:'+code]:[]}});
   if (!Array.isArray(result.results)) throw new AppError('Notion 清單無法讀取。',502);
-  return result.results.filter(row=>validNotionUrl(row.url)).map(row=>({url:row.url,title:row['影片'],code:String(row['素材識別碼']||'').replace(/^ig:/,''),originalUrl:row['原影片連結'],date:row['date:研究日期:start']}));
+  return result.results.filter(row=>validNotionUrl(row.url)).map(row=>({url:canonicalNotionUrl(row.url),title:row['影片'],code:String(row['素材識別碼']||'').replace(/^ig:/,''),originalUrl:row['原影片連結'],date:row['date:研究日期:start']}));
 }
 export function cleanRecord(input) {
   if (!input || typeof input.code!=='string' || !/^[A-Za-z0-9_-]{3,45}$/.test(input.code) ||

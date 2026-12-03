@@ -10,7 +10,7 @@ async function api(path,options={}){
   if(!r.ok){if(data.signInPath?.startsWith('/signin-with-chatgpt?')){$('signin').href=data.signInPath;$('signin').hidden=false;}throw new Error(data.error||'操作失敗，請稍後再試。');}
   return data;
 }
-const safeNotion=url=>/^https:\/\/(app\.notion\.com\/p\/|(?:www\.)?notion\.so\/)[\w-]+(?:\?[^\s]*)?$/.test(url||'');
+const safeNotion=url=>/^https:\/\/(app\.notion\.com\/(?:p\/)?|(?:www\.)?notion\.so\/)[\w-]+(?:\?[^\s]*)?$/.test(url||'');
 function display(value){
   record=value;$('result').hidden=false;
   $('transcript').innerHTML=value.segments.map(row=>'<article class="cue"><div><small>繁體中文</small><p>'+escape(row.zh)+'</p></div><div lang="en"><small>English</small><p>'+escape(row.en)+'</p></div></article>').join('');
