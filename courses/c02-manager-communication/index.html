@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1e3a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>管理溝通｜卡洛斯 C02 演練</title>
+<link rel="icon" href="assets/carlos-symbol.png"><link rel="stylesheet" href="assets/workbook.css">
+<script src="assets/config.js" defer></script><script src="assets/workbook.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#workspace">跳至演練內容</a>
+<header class="site-header"><a class="brand" href="index.html"><img src="assets/carlos-symbol.png" alt="" width="42" height="48"><span><strong>卡洛斯</strong><small>新手主管實戰管理</small></span></a><nav aria-label="頁面導覽"><a href="examples.html" target="_blank" rel="noopener">看課堂示例 ↗</a><a href="#save-tools">保存與備份</a></nav></header>
+<main>
+<section class="hero"><div><p class="eyebrow">C02 · 管理溝通 · V2.16</p><h1>回應真正的問題，<br>說清支持與後續。</h1><p class="lede">沿用剛才的稿，讓 AI 問一題、幫忙檢查。<br>自己判斷建議，完成可履行的回應。</p><a class="button primary" href="#workspace">開始這一輪 <span aria-hidden="true">→</span></a><p class="fine">課堂8分鐘｜課前先開好可用的外部 AI 與自己的稿。</p></div><div class="concept"><span class="mini-tag">同一件事，持續同一份稿</span><div class="concept-flow"><b>我先寫</b><span>→</span><b>AI檢查</b><span>→</span><b>我定稿</b></div><p>對方問的是什麼？<br>哪些已知，哪些仍待查？<br>我會做什麼、何時回覆？</p><small>AI 協助檢查，最後由我決定。</small></div></section>
+<section class="intro-bar"><p><strong>頁面整理與複製，對話在自己的 AI 工具進行。</strong> 免登入、不用 API 金鑰；本頁不自動傳送作答給 AI 或講師。請用代稱，避免貼入個資與客戶機密。</p><p>本頁只整理與保存你的稿；開啟外部 AI 仍需網路與自己的可用帳號。</p></section>
+<section class="workbook" id="workspace" aria-label="我的管理溝通演練">
+<aside class="sidebar"><p class="eyebrow">五步，完成這一輪</p><h2>回到我自己的判斷</h2><nav id="steps" aria-label="練習步驟"></nav><p class="fine">步驟只協助操作；填寫或勾選不代表能力達成。</p><div class="sidebar-note"><strong>看工具，不找標準答案。</strong><p>支持已清楚就保留；沒有真實缺口，不需要為了修改而挑錯。</p><a href="examples.html" target="_blank" rel="noopener">另頁看課堂示例 ↗</a></div></aside>
+<div class="work-area">
+<div class="mode-tabs" role="group" aria-label="選擇使用情境"><button id="mode-class" class="mode-button" type="button" aria-pressed="true">課堂案例 <small>8分鐘</small></button><button id="mode-self" class="mode-button" type="button" aria-pressed="false">我的情境 <small>課後使用</small></button></div>
+<p id="mode-notice" class="mode-notice" role="status"></p>
+<div class="draft-bar"><div><label for="draft-select">這個模式的草稿</label><select id="draft-select"></select></div><button id="new-draft" class="button secondary small">新增草稿</button><span id="save-state" role="status" aria-live="polite"></span></div>
+<p id="storage-warning" class="notice error" role="alert" hidden></p>
+<section id="legacy-upgrade" class="notice" aria-live="polite" hidden></section>
+<div id="step-content"></div>
+<div class="page-nav"><button id="prev" class="button secondary">← 上一步</button><button id="next" class="button primary">下一步 →</button></div>
+</div></section>
+<section class="save-section" id="save-tools"><div><p class="eyebrow">保留自己的稿</p><h2>帶走這次，也能下次繼續。</h2><p>草稿保存在目前檔案位置、裝置與瀏覽器，不跨裝置同步。清除瀏覽資料、無痕模式或移動檔案，可能讓原草稿無法取回；換裝置前請下載 JSON。</p></div><div class="save-buttons"><button id="export-json" class="button primary">下載全部草稿 JSON</button><button id="import-json" class="button secondary">匯入為新草稿（不覆寫）</button><input id="import-file" type="file" accept=".json,application/json" hidden><button id="reading" class="button secondary">下載目前稿的閱讀文件</button><button id="print" class="button secondary">列印／另存 PDF</button></div><p class="fine">JSON可匯回續寫；閱讀文件與PDF供回看。備份含所保存的課堂與自用稿，未加密，請自行保管。匯入會新增副本，不蓋掉現有答案。</p></section>
+<section id="print-report" aria-label="目前練習閱讀文件"></section>
+</main><footer><p><strong>卡洛斯｜新手主管實戰管理</strong> · C02 V2.16 R9 · 演練頁V4</p><p>理論協助檢查，具體問法與練習為本課整理；填答紀錄不等同實際工作成果。<a href="examples.html">閱讀課堂示例</a></p></footer>
+<div id="toast" role="status" aria-live="polite"></div><noscript><p class="notice">請啟用JavaScript進行作答與備份。也可開啟課堂示例閱讀。</p></noscript>
+</body></html>
