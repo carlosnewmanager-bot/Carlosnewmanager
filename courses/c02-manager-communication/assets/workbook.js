@@ -1,12 +1,12 @@
-/* Carlos C02 workbook V6. No network/API calls. */
+/* Carlos C02 workbook V7. No network/API calls. */
 'use strict';
 (() => {
  const C = window.C02_CONFIG;
  if (!C) { document.querySelector('#step-content').textContent = '設定檔未載入，請保留完整assets資料夾再開啟index.html。'; return; }
- const KEY = 'carlos.c02.v219.workbook.v6';
+ const KEY = 'carlos.c02.v220.workbook.v7';
  const SCHEMA = 'carlos.c02.workbook';
- const DATA_VERSION = 6;
- const LEGACY_KEYS = ['carlos.c02.v218.workbook.v5','carlos.c02.v216.workbook.v4','carlos.c02.v215.workbook.v3','carlos.c02.v214.workbook.v2','carlos.c02.v213.workbook.v1'];
+ const DATA_VERSION = 7;
+ const LEGACY_KEYS = ['carlos.c02.v219.workbook.v6','carlos.c02.v218.workbook.v5','carlos.c02.v216.workbook.v4','carlos.c02.v215.workbook.v3','carlos.c02.v214.workbook.v2','carlos.c02.v213.workbook.v1'];
  const STEPS = ['帶入回應', '複製提示詞', '完成一輪', '自己定稿', '保存帶走'];
  const FIELD_KEYS = ['class_context','latest_response','review_focus','self_context','final_response','decision_reason','ai_record'];
  const $ = s => document.querySelector(s);
@@ -35,7 +35,7 @@
   draft.recordScopeChanged=raw.recordScopeChanged===true;
   return draft;
  }
- function legacyAllowed(raw) { return raw?.schema===SCHEMA && ({1:'V2.13 R9',2:'V2.14 R9',3:'V2.15 R9',4:'V2.16 R9',5:'V2.18 R9'})[raw.schema_version]===raw.course_version && Array.isArray(raw.drafts) && raw.drafts.length>0 && raw.drafts.length<=200; }
+ function legacyAllowed(raw) { return raw?.schema===SCHEMA && ({1:'V2.13 R9',2:'V2.14 R9',3:'V2.15 R9',4:'V2.16 R9',5:'V2.18 R9',6:'V2.19 R9'})[raw.schema_version]===raw.course_version && Array.isArray(raw.drafts) && raw.drafts.length>0 && raw.drafts.length<=200; }
  function migrateDraft(raw, version, source) {
   const copy=normalizeDraft(raw,true);
   copy.name=String(raw.name||'前版草稿').slice(0,60)+'（'+version+'待核對）';
@@ -78,7 +78,7 @@
   if(!d.legacy)return '';
   const raw=d.legacy.original_draft||{};const fields=raw.fields||{};
   const labels={class_context:'前版情境',latest_response:'前版帶入稿',fixed_answer:'前版目標題答覆（僅供回看）',final_response:'前版本人定稿',decision_reason:'前版採否理由',ai_record:'前版AI紀錄',self_context:'前版自用情境',self_information:'前版已知／解讀／待查',self_goal:'前版工作目標',self_limits:'前版限制'};
-  return `<div class="notice"><strong>這是${esc(d.legacy.course_version)}帶入的待核對副本。</strong><p>文字保留，情境與稿件尚未對齊本版。請重新核對B2B實際出貨口徑、工作追問與完整條件後繼續；前版AI紀錄不算本次操作。</p><details><summary>閱讀前版內容與紀錄</summary><div class="details-body">${Object.entries(fields).filter(([,v])=>typeof v==='string'&&v.trim()).map(([k,v])=>`<h4>${esc(labels[k]||k)}</h4><p class="legacy-text">${esc(v)}</p>`).join('')}<p>前版AI狀態：${esc(raw.aiStatus||'未記錄')}（歷史，非本版完成）</p><button id="download-legacy" class="button secondary small">下載此份前版原始紀錄</button></div></details></div>`;
+  return `<div class="notice"><strong>這是${esc(d.legacy.course_version)}帶入的待核對副本。</strong><p>文字保留，情境與稿件尚未對齊本版。請重新核對雙通路合計出貨口徑、B2C客訴時序與完整條件後繼續；前版AI紀錄不算本次操作。</p><details><summary>閱讀前版內容與紀錄</summary><div class="details-body">${Object.entries(fields).filter(([,v])=>typeof v==='string'&&v.trim()).map(([k,v])=>`<h4>${esc(labels[k]||k)}</h4><p class="legacy-text">${esc(v)}</p>`).join('')}<p>前版AI狀態：${esc(raw.aiStatus||'未記錄')}（歷史，非本版完成）</p><button id="download-legacy" class="button secondary small">下載此份前版原始紀錄</button></div></details></div>`;
  }
  function beforeFieldChange(key,value){
   const d=current();if(d.fields[key]===value)return;
@@ -109,11 +109,11 @@
    return `<h4>課堂三組工作問題｜核對參照</h4><ul>${groups.map(q=>`<li><strong>${esc(q.label||q.title||q.question||q.name||'')}</strong><br>${esc(q.focus||q.check||q.summary||'')}</li>`).join('')}</ul><p>依自己貼入的完整情境核對：做法、目標與反映、客訴。三組合成同一稿，AI只追一個真缺口；不是再交三篇或另外補答目標題。</p>`;
   }
   const checks=C.personal_review_checks||['對方實際問了什麼？','哪些已答，哪些待查？','本人支持與後續是否可行？'];
-  return `<h4>回到自己事件的問題</h4><ul>${checks.map(q=>`<li>${esc(q)}</li>`).join('')}</ul><p>只依自己的情境；不套課堂業務、目標或客訴。</p>`;
+  return `<h4>回到自己事件的問題</h4><ul>${checks.map(q=>`<li>${esc(q)}</li>`).join('')}</ul><p>只依自己的情境；不套課堂數字、公司期限、求償或保固條件。</p>`;
  }
  function toolDetails(){return `<details><summary>展開三個工具與有效回應標準</summary><div class="details-body">${C.theory.map(t=>`<div class="tool-card"><strong>${esc(t.title)}</strong><p>${esc(t.summary)}</p><small>${esc(t.attribution)}。${esc(t.limit)}</small></div>`).join('')}<h4>有效回應的檢查</h4><ul>${C.criteria.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${questionReview()}</div></details>`;}
  function list(items){return '<ul>'+items.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul>';}
- function caseDetails(){return `<div class="notice">課堂採B2B情境，業績按本月實際出貨金額。先複製課堂情境，貼到下方「我提供的課堂情境」並核對。按鈕不會自動填入答案；若換自己的事件，請切換「我的情境」。</div><div class="actions"><button id="copy-context" class="button secondary">複製課堂情境</button><button id="context-select" class="button secondary">手動全選情境</button></div><p id="context-copy-feedback" class="hint" role="status">課堂情境卡可展開閱讀；實際送給AI的情境只取自本人欄位。</p><details id="case-details"><summary>閱讀完整課堂情境卡</summary><div class="details-body"><label for="context-card-preview">課堂情境卡（供複製，非本人已作答）</label><textarea id="context-card-preview" class="prompt-preview" readonly>${esc(C.case.context_card)}</textarea></div></details><div id="context-manual-copy" class="notice" hidden><p>情境卡已選取。請按Ctrl/Cmd+C或長按複製，再貼入下方情境欄並核對。</p><button id="context-manual-confirm" class="button secondary small">我已手動複製情境</button></div>`;}
+ function caseDetails(){return `<div class="notice">公司以B2B為主，也有部分B2C；業績按兩通路合計的本月實際出貨金額。先複製課堂情境，貼到下方「我提供的課堂情境」並核對。按鈕不會自動填入答案；若換自己的事件，請切換「我的情境」。</div><div class="actions"><button id="copy-context" class="button secondary">複製課堂情境</button><button id="context-select" class="button secondary">手動全選情境</button></div><p id="context-copy-feedback" class="hint" role="status">課堂情境卡可展開閱讀；實際送給AI的情境只取自本人欄位。</p><details id="case-details"><summary>閱讀完整課堂情境卡</summary><div class="details-body"><label for="context-card-preview">課堂情境卡（供複製，非本人已作答）</label><textarea id="context-card-preview" class="prompt-preview" readonly>${esc(C.case.context_card)}</textarea></div></details><div id="context-manual-copy" class="notice" hidden><p>情境卡已選取。請按Ctrl/Cmd+C或長按複製，再貼入下方情境欄並核對。</p><button id="context-manual-confirm" class="button secondary small">我已手動複製情境</button></div>`;}
  function selectContextCard(){ $('#case-details').open=true;const area=$('#context-card-preview');area.focus();area.select();area.setSelectionRange(0,area.value.length);$('#context-manual-copy').hidden=false;$('#context-copy-feedback').textContent='未確認自動複製；情境卡已選取，請手動複製並貼入下方欄位。'; }
  async function copyClassContext(){let method='';try{if(!navigator.clipboard?.writeText)throw new Error('unavailable');await navigator.clipboard.writeText(C.case.context_card);method='clipboard';}catch(e){try{$('#case-details').open=true;const area=$('#context-card-preview');area.focus();area.select();if(document.execCommand('copy'))method='browser';}catch(_){}}if(method){current().contextCopyRecord={method,at:now()};touch();$('#context-copy-feedback').textContent='已複製課堂情境；請本人貼入下方情境欄並核對，欄位沒有自動代填。';toast('已複製情境卡，請貼入並核對。');}else selectContextCard();}
  function aiLinks(){return `<div class="ai-links" aria-label="外部AI入口"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini ↗</a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a></div>`;}
@@ -137,7 +137,7 @@
  function render(){
   const d=current();let step=d.step;
   $('#mode-class').setAttribute('aria-pressed',String(state.activeMode==='class'));$('#mode-self').setAttribute('aria-pressed',String(state.activeMode==='self'));
-  $('#mode-notice').textContent=state.activeMode==='class'?'必要兩項：情境與全部條件、同一份最新完整回應。想核對點選填；工具與標準已提供。課堂與自用草稿分開保存。':'課後用自己的事件；不帶課堂人物、客戶資料、目標限制或客訴。未知可寫「待確認」。';
+  $('#mode-notice').textContent=state.activeMode==='class'?'必要兩項：情境與全部條件、同一份最新完整回應。想核對點選填；工具與標準已提供。課堂與自用草稿分開保存。':'課後用自己的事件；不沿用課堂人物、數字、公司期限或求償條件。只核對此事件的事實、期限與權限；未知可寫「待確認」。';
   $('#draft-select').innerHTML=state.drafts.filter(x=>x.mode===state.activeMode).map(x=>`<option value="${esc(x.id)}"${x.id===d.id?' selected':''}>${esc(x.name)}</option>`).join('');
   $('#steps').innerHTML=STEPS.map((label,i)=>`<button class="step-button" data-step="${i+1}"${i+1===step?' aria-current="step"':''}><span class="step-number">${i+1}</span><strong>${label}</strong></button>`).join('');
   const subtitles=['沿用自己的稿，不貼示例當作本人答案。','先看預覽，再自行貼至外部AI新對話。','只完成一輪：AI問，我回答，再讀簡短回饋。','核對引句與建議，自己修回同一稿。','保存的是填答紀錄，並非能力或成效證明。'];
@@ -149,7 +149,7 @@
    else body+=`<div class="fields">${field('self_context','1. 我的情境與全部條件（必要）','可整理：對象與原話、已知／自己的解讀／待查、想推進的結果、權限與限制。未知可標待確認，不套課堂角色。')}${field('latest_response','2. 我的最新完整回應（必要）','先自己寫，再讓AI檢查。')}${field('review_focus','想優先核對的地方（選填）','可留白，AI仍只找一個真實缺口。',true)}</div>`;
   }
   if(step===2)body+=`<div class="notice">預覽已帶入${d.mode==='class'?'本人貼入的完整情境與回應、工具及標準':'本人提供的完整情境與回應、工具及標準'}。不會自動送出，也不用填API金鑰。</div><label for="prompt-preview"><strong>完整提示詞預覽</strong></label><textarea id="prompt-preview" class="prompt-preview" readonly spellcheck="false">${esc(composePrompt())}</textarea><div class="actions"><button id="copy-prompt" class="button primary">複製完整提示詞</button><button id="manual-select" class="button secondary">手動全選複製</button></div><p id="copy-feedback" class="hint" role="status">請檢查自己的內容，複製後再選外部工具。</p><div id="manual-copy" class="notice" hidden><p>提示詞已選取。電腦按 Ctrl/Cmd+C；手機長按全選並複製。完成後可按下方自行記錄。</p><button id="manual-confirm" class="button secondary small">我已手動複製</button></div>${aiLinks()}<p class="fine">外部工具需網路與自己的可用帳號。請自己貼上並送出；開啟連結不代表已完成AI操作。</p>`;
-  if(step===3)body+=`<div class="flow"><div><b>AI問一題</b>先核對情境、自己的判斷依據與對方觀點，只找一個真缺口；沒有缺口就反思，不硬挑錯。</div><div><b>我來回答</b>知道的照實說，待查的說下一步；等我回答再回饋。</div><div><b>讀短回饋</b>核對確實出現的原句、清楚處、待檢查處與一個方向。</div></div>${aiLinks()}<div class="notice">課堂兩個接話已在第三次任務處理，本頁不重演兩輪。支持已清楚就保留，不必改選C或改成同一語氣。AI若補造動機、數字、權限或上級決定，請指出並回到已知條件。</div><div class="field"><label for="ai-status">這次AI操作的實際情況</label><select id="ai-status"><option value="unrecorded">尚未記錄</option><option value="completed">我已實際完成一輪AI問答</option><option value="not_used">我未使用AI／改用教材自查</option></select><p class="hint">由本人照實記錄；頁面無法驗證外部對話或能力達成。</p></div><details><summary>選填：保存AI實問、我的實答與回饋</summary><div class="details-body">${field('ai_record','本次對話紀錄（選填）','可留在原AI工具，不必來回貼整篇；只記實際發生的內容。')}</div></details>`;
+  if(step===3)body+=`<div class="flow"><div><b>AI問一題</b>先核對情境、自己的判斷依據與對方觀點，只找一個真缺口；沒有缺口就反思，不硬挑錯。</div><div><b>我來回答</b>知道的照實說，待查的說下一步；等我回答再回饋。</div><div><b>讀短回饋</b>核對確實出現的原句、清楚處、待檢查處與一個方向。</div></div>${aiLinks()}<div class="notice">${d.mode==='class'?'課堂兩個接話已在第三次任務處理，本頁不重演兩輪。':''}支持已清楚就保留，依自己的情境決定適切說法，不必改成同一語氣。AI若補造動機、數字、權限或上級決定，請指出並回到已知條件。</div><div class="field"><label for="ai-status">這次AI操作的實際情況</label><select id="ai-status"><option value="unrecorded">尚未記錄</option><option value="completed">我已實際完成一輪AI問答</option><option value="not_used">我未使用AI／改用教材自查</option></select><p class="hint">由本人照實記錄；頁面無法驗證外部對話或能力達成。</p></div><details><summary>選填：保存AI實問、我的實答與回饋</summary><div class="details-body">${field('ai_record','本次對話紀錄（選填）','可留在原AI工具，不必來回貼整篇；只記實際發生的內容。')}</div></details>`;
   if(step===4)body+=`<details><summary>回看問題，再檢查自己的定稿</summary><div class="details-body">${questionReview()}</div></details><div class="checks" aria-label="定稿前自查">${C.criteria.map((v,i)=>`<label><input type="checkbox" data-check="${i}"${d.checks[i]?' checked':''}><span>${esc(v)}</span></label>`).join('')}</div><p class="hint">勾選只記錄自查，不是評分。已清楚的內容可保留；不必採用AI每項建議。</p><div class="actions"><button id="use-my-draft" class="button secondary small">帶入我的最新稿作修訂起點</button></div><div class="fields">${field('final_response','我自己完成的定稿','在同一件事上，說清一項適切支持與可行回覆；不把示例當本人表現。')}${field('decision_reason','一句採用／不採用／保留的理由','指出我接受或保留哪一點、為什麼。未使用AI可記教材自查的理由。',true)}</div>`;
   if(step===5)body+=`<ul class="status-list">${statusItems().map(([label,value])=>`<li><span>${esc(label)}</span><strong>${esc(value)}</strong></li>`).join('')}</ul><div class="notice">以上依本頁填寫與本人記錄顯示，不代表已通過評量、取得員工信任或改善工作績效。尚未做的部分保留未完成即可。</div><div class="field"><label for="draft-name">草稿名稱（選填）</label><input id="draft-name" value="${esc(d.name)}" maxlength="100"></div><div class="actions"><button id="save-now" class="button primary">保存到此瀏覽器</button><a class="button secondary" href="#save-tools">下載備份與閱讀文件 ↓</a></div><details><summary>看看這次的閱讀紀錄</summary><div class="report-preview">${esc(reportText())}</div></details>`;
   $('#step-content').innerHTML=body;
@@ -159,7 +159,7 @@
  }
  function changeStep(value){current().step=value;persist();render();$('#stage-title').focus({preventScroll:true});$('#workspace').scrollIntoView({behavior:'smooth',block:'start'});}
  function reportParts(d=current()) {
-  const f=d.fields;const parts=[['模式',d.mode==='class'?'課堂案例':'我的情境'],['草稿',d.name],['版本',C.meta.version+' · 演練頁V6'],['匯出時間',new Date().toLocaleString('zh-TW',{hour12:false})]];
+  const f=d.fields;const parts=[['模式',d.mode==='class'?'課堂案例':'我的情境'],['草稿',d.name],['版本',C.meta.version+' · 演練頁V7'],['匯出時間',new Date().toLocaleString('zh-TW',{hour12:false})]];
   if(d.mode==='class')parts.push(['我提供的情境與全部條件',f.class_context||'尚未貼入；未自動補入課堂事實']);
   else parts.push(['我的情境與全部條件',f.self_context||'尚未填寫']);
   parts.push(['我的最新完整回應',f.latest_response||'尚未填寫'],['想優先核對（選填）',f.review_focus||'未填'],['本次AI操作情況',statusItems(d).find(x=>x[0]==='AI操作')[1]],['本次AI對話紀錄（選填）',f.ai_record||'未在本頁保存；不推定是否操作'],['本人定稿',f.final_response||'尚未填寫'],['一句採否／保留理由',f.decision_reason||'尚未填寫']);
