@@ -1,12 +1,12 @@
-/* Carlos C02 workbook V7. No network/API calls. */
+/* Carlos C02 workbook V8. No network/API calls. */
 'use strict';
 (() => {
  const C = window.C02_CONFIG;
  if (!C) { document.querySelector('#step-content').textContent = '設定檔未載入，請保留完整assets資料夾再開啟index.html。'; return; }
- const KEY = 'carlos.c02.v220.workbook.v7';
+ const KEY = 'carlos.c02.v221.workbook.v8';
  const SCHEMA = 'carlos.c02.workbook';
- const DATA_VERSION = 7;
- const LEGACY_KEYS = ['carlos.c02.v219.workbook.v6','carlos.c02.v218.workbook.v5','carlos.c02.v216.workbook.v4','carlos.c02.v215.workbook.v3','carlos.c02.v214.workbook.v2','carlos.c02.v213.workbook.v1'];
+ const DATA_VERSION = 8;
+ const LEGACY_KEYS = ['carlos.c02.v220.workbook.v7','carlos.c02.v219.workbook.v6','carlos.c02.v218.workbook.v5','carlos.c02.v216.workbook.v4','carlos.c02.v215.workbook.v3','carlos.c02.v214.workbook.v2','carlos.c02.v213.workbook.v1'];
  const STEPS = ['帶入回應', '複製提示詞', '完成一輪', '自己定稿', '保存帶走'];
  const FIELD_KEYS = ['class_context','latest_response','review_focus','self_context','final_response','decision_reason','ai_record'];
  const $ = s => document.querySelector(s);
@@ -35,7 +35,7 @@
   draft.recordScopeChanged=raw.recordScopeChanged===true;
   return draft;
  }
- function legacyAllowed(raw) { return raw?.schema===SCHEMA && ({1:'V2.13 R9',2:'V2.14 R9',3:'V2.15 R9',4:'V2.16 R9',5:'V2.18 R9',6:'V2.19 R9'})[raw.schema_version]===raw.course_version && Array.isArray(raw.drafts) && raw.drafts.length>0 && raw.drafts.length<=200; }
+ function legacyAllowed(raw) { return raw?.schema===SCHEMA && ({1:'V2.13 R9',2:'V2.14 R9',3:'V2.15 R9',4:'V2.16 R9',5:'V2.18 R9',6:'V2.19 R9',7:'V2.20 R9'})[raw.schema_version]===raw.course_version && Array.isArray(raw.drafts) && raw.drafts.length>0 && raw.drafts.length<=200; }
  function migrateDraft(raw, version, source) {
   const copy=normalizeDraft(raw,true);
   copy.name=String(raw.name||'前版草稿').slice(0,60)+'（'+version+'待核對）';
@@ -78,7 +78,7 @@
   if(!d.legacy)return '';
   const raw=d.legacy.original_draft||{};const fields=raw.fields||{};
   const labels={class_context:'前版情境',latest_response:'前版帶入稿',fixed_answer:'前版目標題答覆（僅供回看）',final_response:'前版本人定稿',decision_reason:'前版採否理由',ai_record:'前版AI紀錄',self_context:'前版自用情境',self_information:'前版已知／解讀／待查',self_goal:'前版工作目標',self_limits:'前版限制'};
-  return `<div class="notice"><strong>這是${esc(d.legacy.course_version)}帶入的待核對副本。</strong><p>文字保留，情境與稿件尚未對齊本版。請重新核對雙通路合計出貨口徑、B2C客訴時序與完整條件後繼續；前版AI紀錄不算本次操作。</p><details><summary>閱讀前版內容與紀錄</summary><div class="details-body">${Object.entries(fields).filter(([,v])=>typeof v==='string'&&v.trim()).map(([k,v])=>`<h4>${esc(labels[k]||k)}</h4><p class="legacy-text">${esc(v)}</p>`).join('')}<p>前版AI狀態：${esc(raw.aiStatus||'未記錄')}（歷史，非本版完成）</p><button id="download-legacy" class="button secondary small">下載此份前版原始紀錄</button></div></details></div>`;
+  return `<div class="notice"><strong>這是${esc(d.legacy.course_version)}帶入的待核對副本。</strong><p>文字保留，情境與稿件尚未對齊本版。請重新核對公司報表業績口徑、80／50萬進度、品質客訴時序與完整條件後繼續；前版AI紀錄不算本次操作。</p><details><summary>閱讀前版內容與紀錄</summary><div class="details-body">${Object.entries(fields).filter(([,v])=>typeof v==='string'&&v.trim()).map(([k,v])=>`<h4>${esc(labels[k]||k)}</h4><p class="legacy-text">${esc(v)}</p>`).join('')}<p>前版AI狀態：${esc(raw.aiStatus||'未記錄')}（歷史，非本版完成）</p><button id="download-legacy" class="button secondary small">下載此份前版原始紀錄</button></div></details></div>`;
  }
  function beforeFieldChange(key,value){
   const d=current();if(d.fields[key]===value)return;
@@ -113,7 +113,7 @@
  }
  function toolDetails(){return `<details><summary>展開三個工具與有效回應標準</summary><div class="details-body">${C.theory.map(t=>`<div class="tool-card"><strong>${esc(t.title)}</strong><p>${esc(t.summary)}</p><small>${esc(t.attribution)}。${esc(t.limit)}</small></div>`).join('')}<h4>有效回應的檢查</h4><ul>${C.criteria.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${questionReview()}</div></details>`;}
  function list(items){return '<ul>'+items.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul>';}
- function caseDetails(){return `<div class="notice">公司以B2B為主，也有部分B2C；業績按兩通路合計的本月實際出貨金額。先複製課堂情境，貼到下方「我提供的課堂情境」並核對。按鈕不會自動填入答案；若換自己的事件，請切換「我的情境」。</div><div class="actions"><button id="copy-context" class="button secondary">複製課堂情境</button><button id="context-select" class="button secondary">手動全選情境</button></div><p id="context-copy-feedback" class="hint" role="status">課堂情境卡可展開閱讀；實際送給AI的情境只取自本人欄位。</p><details id="case-details"><summary>閱讀完整課堂情境卡</summary><div class="details-body"><label for="context-card-preview">課堂情境卡（供複製，非本人已作答）</label><textarea id="context-card-preview" class="prompt-preview" readonly>${esc(C.case.context_card)}</textarea></div></details><div id="context-manual-copy" class="notice" hidden><p>情境卡已選取。請按Ctrl/Cmd+C或長按複製，再貼入下方情境欄並核對。</p><button id="context-manual-confirm" class="button secondary small">我已手動複製情境</button></div>`;}
+ function caseDetails(){return `<div class="notice">公司以B2B為主，也有部分B2C；業績採公司報表確認的銷售金額，兩通路同口徑合計。先複製課堂情境，貼到下方「我提供的課堂情境」並核對。按鈕不會自動填入答案；若換自己的事件，請切換「我的情境」。</div><div class="actions"><button id="copy-context" class="button secondary">複製課堂情境</button><button id="context-select" class="button secondary">手動全選情境</button></div><p id="context-copy-feedback" class="hint" role="status">課堂情境卡可展開閱讀；實際送給AI的情境只取自本人欄位。</p><details id="case-details"><summary>閱讀完整課堂情境卡</summary><div class="details-body"><label for="context-card-preview">課堂情境卡（供複製，非本人已作答）</label><textarea id="context-card-preview" class="prompt-preview" readonly>${esc(C.case.context_card)}</textarea></div></details><div id="context-manual-copy" class="notice" hidden><p>情境卡已選取。請按Ctrl/Cmd+C或長按複製，再貼入下方情境欄並核對。</p><button id="context-manual-confirm" class="button secondary small">我已手動複製情境</button></div>`;}
  function selectContextCard(){ $('#case-details').open=true;const area=$('#context-card-preview');area.focus();area.select();area.setSelectionRange(0,area.value.length);$('#context-manual-copy').hidden=false;$('#context-copy-feedback').textContent='未確認自動複製；情境卡已選取，請手動複製並貼入下方欄位。'; }
  async function copyClassContext(){let method='';try{if(!navigator.clipboard?.writeText)throw new Error('unavailable');await navigator.clipboard.writeText(C.case.context_card);method='clipboard';}catch(e){try{$('#case-details').open=true;const area=$('#context-card-preview');area.focus();area.select();if(document.execCommand('copy'))method='browser';}catch(_){}}if(method){current().contextCopyRecord={method,at:now()};touch();$('#context-copy-feedback').textContent='已複製課堂情境；請本人貼入下方情境欄並核對，欄位沒有自動代填。';toast('已複製情境卡，請貼入並核對。');}else selectContextCard();}
  function aiLinks(){return `<div class="ai-links" aria-label="外部AI入口"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini ↗</a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a></div>`;}
@@ -159,7 +159,7 @@
  }
  function changeStep(value){current().step=value;persist();render();$('#stage-title').focus({preventScroll:true});$('#workspace').scrollIntoView({behavior:'smooth',block:'start'});}
  function reportParts(d=current()) {
-  const f=d.fields;const parts=[['模式',d.mode==='class'?'課堂案例':'我的情境'],['草稿',d.name],['版本',C.meta.version+' · 演練頁V7'],['匯出時間',new Date().toLocaleString('zh-TW',{hour12:false})]];
+  const f=d.fields;const parts=[['模式',d.mode==='class'?'課堂案例':'我的情境'],['草稿',d.name],['版本',C.meta.version+' · 演練頁V8'],['匯出時間',new Date().toLocaleString('zh-TW',{hour12:false})]];
   if(d.mode==='class')parts.push(['我提供的情境與全部條件',f.class_context||'尚未貼入；未自動補入課堂事實']);
   else parts.push(['我的情境與全部條件',f.self_context||'尚未填寫']);
   parts.push(['我的最新完整回應',f.latest_response||'尚未填寫'],['想優先核對（選填）',f.review_focus||'未填'],['本次AI操作情況',statusItems(d).find(x=>x[0]==='AI操作')[1]],['本次AI對話紀錄（選填）',f.ai_record||'未在本頁保存；不推定是否操作'],['本人定稿',f.final_response||'尚未填寫'],['一句採否／保留理由',f.decision_reason||'尚未填寫']);
